@@ -144,15 +144,17 @@ La aplicación lee automáticamente un archivo `.env` ubicado en la raíz del pr
   ```
 
 ### 2. Modo Producción / Bodega
-* Crea un archivo `.env` (ignorado por Git) en la raíz del proyecto —o colócalo junto a `AsistentePicking.exe`— apuntando a tu carpeta compartida real:
+* Crea un archivo `.env` (ignorado por Git) en la raíz del proyecto —o colócalo junto a `AsistentePicking.exe`— apuntando a tu ERP y carpeta compartida real:
   ```env
-  ERP_EXPORT_DIR=Z:\Cntb
+  ERP_NAME=Mi ERP
+  ERP_EXPORT_DIR=X:\CarpetaERP
   APP_HOST=127.0.0.1
   APP_PORT=8000
   ```
 
 | Variable | Valor por defecto (Demo) | Descripción |
 | :--- | :--- | :--- |
+| `ERP_NAME` | `ERP Demo` | Nombre del sistema ERP mostrado dinámicamente en la interfaz. |
 | `ERP_EXPORT_DIR` | `erp_export` | Carpeta local o unidad de red donde se deposita el CSV al confirmar el envío al ERP. |
 | `APP_HOST` | `127.0.0.1` | Dirección IP local del servidor FastAPI. |
 | `APP_PORT` | `8000` | Puerto preferido del servidor local. |

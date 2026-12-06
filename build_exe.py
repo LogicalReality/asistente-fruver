@@ -21,7 +21,7 @@ Follows Semantic Versioning (SemVer 2.0.0): MAJOR.MINOR.PATCH
 VERSION_INFO = ({major}, {minor}, {patch})
 __version__ = ".".join(map(str, VERSION_INFO))
 APP_NAME = "Asistente de Picking Fruver"
-APP_TITLE = f"{{APP_NAME}} v{{__version__}} - Sincro ERP"
+APP_TITLE = f"{{APP_NAME}} v{{__version__}} - Gestión de Despacho"
 
 def bump_version(part="patch"):
     major, minor, patch = VERSION_INFO

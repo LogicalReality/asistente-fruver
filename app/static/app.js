@@ -2533,7 +2533,14 @@ async function syncAppVersion() {
       }
       const helpVersion = document.getElementById("help-modal-version");
       if (helpVersion) {
-        helpVersion.innerHTML = `${data.app_name} <strong style="color: var(--text-muted);">v${data.version}</strong> · Gestión de Despacho`;
+        const erpLabel = data.erp_name || "ERP Demo";
+        helpVersion.innerHTML = `${data.app_name} <strong style="color: var(--text-muted);">v${data.version}</strong> · ${erpLabel}`;
+      }
+      if (data.erp_name) {
+        const uploadTitle = document.querySelector(".upload-title");
+        if (uploadTitle) {
+          uploadTitle.textContent = `Arrastra y suelta aquí las Plantillas de ${data.erp_name}`;
+        }
       }
       if (data.app_title) {
         document.title = data.app_title;

@@ -82,6 +82,7 @@ _load_dotenv(os.path.join(BASE_DIR, ".env"))
 DRAFTS_DIR = os.path.join(BASE_DIR, "drafts")
 OUTPUT_DIR = os.path.join(BASE_DIR, "output")
 WORKBOOKS_DIR = os.path.join(BASE_DIR, "workbooks")
+ERP_NAME = os.environ.get("ERP_NAME", "ERP Demo")
 CNTB_DIR = os.environ.get("ERP_EXPORT_DIR", os.path.join(BASE_DIR, "erp_export"))
 try:
     os.makedirs(CNTB_DIR, exist_ok=True)
@@ -105,7 +106,8 @@ def api_get_version():
     return {
         "version": __version__,
         "app_name": APP_NAME,
-        "app_title": APP_TITLE
+        "erp_name": ERP_NAME,
+        "app_title": f"{APP_NAME} v{__version__} - {ERP_NAME}"
     }
 
 
