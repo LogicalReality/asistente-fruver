@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Asistente de Picking Fruver v2.4 - Gestión de Despacho</title>
+  <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css?v=41">
+</head>
+<body>
+
+  <!-- App Header -->
+  <header class="app-header">
+    <div class="brand-section">
+      <div class="brand-icon">
+        <img src="/static/logo.png" alt="Logo Fruver" class="brand-logo-img">
+      </div>
+      <div>
+        <div class="brand-title">
+          Asistente de Picking Fruver
+          <span class="version-badge" id="app-version-badge" title="Versión del Sistema">v2.4.0</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="header-meta">
+      <button class="btn btn-secondary" id="btn-open-shortcuts" title="Ver atajos de teclado (F1)">
+        ⌨️ Atajos
+      </button>
+      <button class="btn btn-secondary" id="btn-open-help" title="Ver ayuda y funcionamiento general (?)">
+        ❓ Ayuda
+      </button>
+      <button class="btn btn-secondary" id="btn-open-drafts" title="Ver borradores guardados">
+        📁 Borradores
+      </button>
+      <div class="cntb-status" id="cntb-status-indicator" title="Estado de conexión con Carpeta ERP. Clic para reintentar conexión">
+        <span class="status-dot" id="cntb-status-dot"></span>
+        <span id="cntb-status-text">Verificando Carpeta ERP...</span>
+        <span class="cntb-refresh-icon" id="cntb-refresh-icon" title="Reintentar verificación">🔄</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <!-- Upload Stage (Shown when no template loaded) -->
+    <section class="upload-section" id="upload-section">
+      <div class="upload-card" id="drop-zone">
+        <div class="upload-icon">📥</div>
+        <h2 class="upload-title">Arrastra y suelta aquí las Plantillas de Entrega</h2>
+        <p class="upload-subtitle">Arrastra uno o varios archivos Excel (.xlsx, .xls) o CSV (.csv) directamente desde tu carpeta</p>
+        <div style="margin-top: 1.25rem; padding: 0.75rem 1.4rem; background: rgba(16, 185, 129, 0.12); border: 1.5px dashed #10b981; border-radius: var(--radius-md); color: #34d399; font-size: 0.88rem; font-weight: 600; display: inline-flex; align-items: center; gap: 0.5rem;">
+          <span>🖱️ Suelta los archivos aquí para comenzar</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Workspace Stage (Shown after template is loaded) -->
+    <section class="workspace" id="workspace" style="display: none;">
+
+      <!-- Right: Main Table & Data Entry -->
+      <main class="editor-panel">
+
+        <!-- Routes Bar (Multi-Ruta On The Fly) -->
+        <div class="routes-bar" id="routes-bar">
+          <div class="routes-bar-left">
+            <div class="routes-tabs" id="routes-tabs">
+              <!-- Dynamic Route Tabs rendered by JS -->
+            </div>
+          </div>
+          <div class="routes-drop-target" title="Arrastra más archivos Excel o CSV a la ventana para sumar rutas">
+            <span>📥 + Rutas</span>
+          </div>
+        </div>
+
+        <!-- Stations Selector Bar (NEW) -->
+        <div class="stations-bar">
+          <div class="stations-bar-left">
+            <div class="station-bar-label">Estación de Pesaje:</div>
+            <div class="station-pills">
+              <button class="station-pill active" data-station="all">
+                <span>📋 Todo</span>
+                <span class="station-badge" id="badge-all">0%</span>
+              </button>
+              <button class="station-pill" data-station="1">
+                <span>🌿 Aliños / Hortalizas / Tubérculos</span>
+                <span class="station-badge" id="badge-st1">0%</span>
+              </button>
+              <button class="station-pill" data-station="2">
+                <span>🍎 Frutas</span>
+                <span class="station-badge" id="badge-st2">0%</span>
+              </button>
+              <button class="station-pill" data-station="3">
+                <span>🥕 Verduras</span>
+                <span class="station-badge" id="badge-st3">0%</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Stations Bar Right: Route-level filter + View mode -->
+          <div class="stations-bar-right">
+            <!-- Global Route Attention Filter Button (Warning icon + count) -->
+            <button class="btn-filter-attention" id="btn-toggle-attention-filter" title="Filtrar rubros que requieren atención en esta ruta">
+              <span class="filter-icon">⚠️</span>
+              <span class="filter-badge" id="attention-badge-count">0</span>
+            </button>
+
+            <!-- View Mode Toggle: Por Escuela vs Matriz Completa -->
+            <div class="view-mode-toggle">
+              <button class="mode-btn active" id="btn-mode-school" title="Ver una escuela a la vez con flujo rápido">
+                🏢 Por Escuela
+              </button>
+              <button class="mode-btn" id="btn-mode-matrix" title="Ver matriz con todas las escuelas lado a lado (igual al papel)">
+                📊 Matriz
+              </button>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Schools Navigation Tabs (Visible in 'Por Escuela' mode) -->
+        <div class="schools-bar" id="schools-bar">
+          <!-- Dynamic School Tabs -->
+        </div>
+
+        <!-- Toolbar de Escuela con Balances Integrados -->
+        <div class="editor-toolbar">
+          <!-- Live Category Weight Balance Bar (Integrada al centro de la barra) -->
+          <div class="category-summary-bar" id="category-summary-bar" style="display: none;">
+            <!-- Dynamically populated category balance pills -->
+          </div>
+        </div>
+
+        <!-- Filter Active Notification Banner -->
+        <div class="filter-active-banner" id="filter-active-banner" style="display: none;">
+          <div class="filter-banner-left">
+            <span class="filter-banner-icon">⚠️</span>
+            <div>
+              <div class="filter-banner-title">
+                Filtro de Atención Activo: <span id="filter-banner-scope-title">Mostrando solo rubros pendientes</span>
+              </div>
+              <div class="filter-banner-subtitle" id="filter-banner-subtitle">
+                Mostrando casillas sin llenar, faltantes o alertas de peso.
+              </div>
+            </div>
+          </div>
+          <div class="filter-banner-right">
+            <span class="filter-banner-badge" id="filter-banner-count">0 pendientes</span>
+            <button class="btn btn-secondary filter-banner-close-btn" id="btn-clear-filter-banner" title="Desactivar filtro y ver todos los rubros">
+              ✕ Ver Todos los Rubros
+            </button>
+          </div>
+        </div>
+
+        <!-- Table Container (Single School View) -->
+        <div class="table-container" id="single-table-container">
+          <table class="picking-table">
+            <thead>
+              <tr>
+                <th style="width: 50px;">#</th>
+                <th style="width: 140px;">Categoría</th>
+                <th>Artículo / Rubro</th>
+                <th style="width: 130px; text-align: right;">Pedido (Kg)</th>
+                <th style="width: 150px; text-align: right;">Picking Real (Kg)</th>
+                <th style="width: 150px; text-align: center;">Diferencia / %</th>
+                <th style="width: 100px; text-align: center;">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="table-body">
+              <!-- Dynamically generated rows -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Table Container (Matrix View of All Schools) -->
+        <div class="table-container" id="matrix-table-container" style="display: none;">
+          <table class="picking-table matrix-table" id="matrix-table">
+            <thead id="matrix-head">
+              <!-- Dynamic matrix headers -->
+            </thead>
+            <tbody id="matrix-body">
+              <!-- Dynamic matrix rows -->
+            </tbody>
+          </table>
+        </div>
+
+      </main>
+
+    </section>
+
+  </main>
+
+  <!-- Sticky Bottom Action Dock -->
+  <footer class="action-dock" id="action-dock" style="display: none;">
+    <div class="dock-stats">
+      <div class="stat-item">
+        <span class="stat-label">Progreso Estación Actual</span>
+        <span class="stat-value" id="stat-progress">0 / 0</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Total Pedido</span>
+        <span class="stat-value" id="stat-order-weight">0,00 kg</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Total Picking Registrado</span>
+        <span class="stat-value" id="stat-pick-weight">0,00 kg</span>
+      </div>
+    </div>
+
+    <div class="dock-actions">
+      <!-- Botón Unificado de Limpieza -->
+      <button class="btn btn-secondary" id="btn-open-clear-modal" title="Vaciar casillas o reiniciar registros de picking" style="border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; display: inline-flex; align-items: center; gap: 0.35rem;">
+        <span>🗑️</span> Limpiar
+      </button>
+
+      <div class="dock-divider"></div>
+
+      <!-- Grupo 1: Edición y Respaldo Local -->
+      <div class="dock-action-group">
+        <button class="btn btn-secondary" id="btn-save-draft" title="Guarda el borrador local y actualiza el archivo Excel en C:\">
+          Guardar Progreso
+        </button>
+        <button class="btn btn-secondary" id="btn-open-excel" title="Sincroniza y abre el libro en Microsoft Excel en tu computadora">
+          Abrir en Excel
+        </button>
+      </div>
+
+      <div class="dock-divider"></div>
+
+      <!-- Grupo 2: Exportación y Entrega a ERP -->
+      <div class="dock-action-group">
+        <button class="btn btn-outline-cyan" id="btn-export-csv" title="Genera el CSV localmente en la carpeta output/ (útil como respaldo o si no tienes red)">
+          Exportar CSV
+        </button>
+        <button class="btn btn-purple" id="btn-open-send-modal" title="Genera el CSV y lo copia automáticamente a la carpeta destino ERP">
+          Enviar a ERP
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal: Enviar a Carpeta ERP -->
+  <div class="modal-overlay" id="cntb-modal">
+    <div class="modal-dialog">
+      <h3 class="modal-title">🚀 Enviar a Carpeta ERP</h3>
+      <div class="modal-body">
+        <div id="modal-cntb-ready-box" style="margin-bottom: 0.85rem; padding: 0.65rem 0.9rem; border-radius: var(--radius-md); background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.4); font-size: 0.84rem; color: #34d399; display: flex; align-items: center; gap: 0.5rem;">
+          <span>✓</span> <span><strong>Ruta verificada:</strong> Todos los rubros y categorías de esta ruta están completos.</span>
+        </div>
+        <p>Estás a punto de colocar el archivo final en la carpeta de carga masiva del ERP:</p>
+        <div class="modal-highlight-box" id="modal-filepath">
+          erp_export/archivo.csv
+        </div>
+        <p style="font-size: 0.85rem; color: var(--text-dim);">
+          Al confirmar, el archivo se copiará a la carpeta destino configurada y su nombre exacto se copiará a tu portapapeles para que lo pegues directamente en la casilla del ERP.
+        </p>
+        <div id="modal-cntb-warning" style="display: none; margin-top: 0.75rem; padding: 0.65rem 0.85rem; border-radius: var(--radius-md); background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.4); font-size: 0.82rem; color: #fbbf24;">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;">
+            <div style="flex: 1; min-width: 220px;">
+              ⚠️ <strong>Carpeta destino no disponible:</strong> No se detectó conexión con la ruta configurada. Verifica la red o la variable <code>ERP_EXPORT_DIR</code> para habilitar el envío directo.
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-modal-retry-cntb" style="white-space: nowrap; font-size: 0.75rem; padding: 0.25rem 0.65rem; display: inline-flex; align-items: center; gap: 0.35rem; border-color: rgba(245, 158, 11, 0.5); color: #fef08a; background: rgba(245, 158, 11, 0.15);" title="Verificar si la ruta destino ya está disponible">
+              <span class="cntb-retry-spin" id="modal-retry-icon">🔄</span> Reintentar Conexión
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="btn-close-cntb-modal">Cancelar</button>
+        <button class="btn btn-purple" id="btn-confirm-send-cntb">Confirmar y Enviar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Validación de Ruta Incompleta -->
+  <div class="modal-overlay" id="route-validation-modal">
+    <div class="modal-dialog" style="max-width: 640px;">
+      <h3 class="modal-title" style="color: #f87171; display: flex; align-items: center; gap: 0.5rem;">
+        <span>⚠️</span> Ruta Incompleta: Pendientes por Resolver
+      </h3>
+      <div class="modal-body" style="display: flex; flex-direction: column; gap: 1rem; max-height: 65vh; overflow-y: auto;">
+        <div class="validation-alert-box">
+          <p style="font-size: 0.9rem; line-height: 1.45; color: #f3f4f6;">
+            La ruta <strong id="val-modal-route-name" style="color: #67e8f9;">-</strong> aún no está lista para enviarse al ERP.
+          </p>
+          <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0.35rem;">
+            Se ha activado automáticamente el <strong>Filtro de Atención</strong> para mostrar qué rubros faltan por llenar o presentan diferencias de peso en esta ruta.
+          </p>
+        </div>
+
+        <!-- Summary Metric Chips -->
+        <div class="validation-chips-row">
+          <div class="val-chip danger">
+            <span class="val-chip-num" id="val-modal-empty-count">0</span>
+            <span class="val-chip-label">Rubros vacíos (sin llenar)</span>
+          </div>
+          <div class="val-chip warning">
+            <span class="val-chip-num" id="val-modal-deficit-count">0</span>
+            <span class="val-chip-label">Déficits de categorías</span>
+          </div>
+          <div class="val-chip warning" style="border-color: rgba(245, 158, 11, 0.45);">
+            <span class="val-chip-num" id="val-modal-excess-count" style="color: #fbbf24;">0</span>
+            <span class="val-chip-label">Excesos no compensados</span>
+          </div>
+          <div class="val-chip info">
+            <span class="val-chip-num" id="val-modal-schools-count">0</span>
+            <span class="val-chip-label">Escuelas con pendientes</span>
+          </div>
+        </div>
+
+        <!-- Detailed breakdown per school -->
+        <div style="font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #94a3b8; display: flex; align-items: center; justify-content: space-between;">
+          <span>Detalle de Pendientes por Escuela:</span>
+          <span style="font-size: 0.75rem; font-weight: 500; color: var(--text-dim);">Haz clic en una escuela para ir a ella</span>
+        </div>
+        <div class="val-schools-list" id="val-modal-schools-list">
+          <!-- Dynamically populated school detail cards -->
+        </div>
+      </div>
+      <div class="modal-footer" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+        <span style="font-size: 0.78rem; color: var(--text-dim);">
+          💡 Llena las casillas filtradas para poder enviar el CSV.
+        </span>
+        <div style="display: flex; gap: 0.5rem;">
+          <button class="btn btn-secondary" id="btn-val-override-send" style="display: none; border-color: rgba(245, 158, 11, 0.4); color: #fbbf24;" title="Permite enviar al ERP aceptando faltantes de peso (si no hay rubros en blanco)">
+            Enviar de todos modos
+          </button>
+          <button class="btn btn-primary" id="btn-close-val-modal">
+            ✏️ Ir a Completar Pendientes
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Mis Borradores -->
+  <div class="modal-overlay" id="drafts-modal">
+    <div class="modal-dialog" style="max-width: 600px;">
+      <h3 class="modal-title">📁 Borradores Locales</h3>
+      <div class="modal-body">
+        <div id="drafts-list" style="max-height: 280px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.5rem;">
+          <!-- Loaded dynamically -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="btn-close-drafts-modal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Atajos de Teclado -->
+  <div class="modal-overlay" id="shortcuts-modal">
+    <div class="modal-dialog" style="max-width: 620px;">
+      <h3 class="modal-title">⌨️ Atajos de Teclado</h3>
+      <div class="modal-body" style="display: flex; flex-direction: column; gap: 1.15rem; max-height: 65vh; overflow-y: auto; padding-right: 0.5rem;">
+        
+        <!-- Section 1 -->
+        <div style="background: rgba(0,0,0,0.25); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 0.85rem 1rem;">
+          <div style="font-weight: 700; color: #67e8f9; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.6rem; display: flex; align-items: center; gap: 0.4rem;">
+            <span>⬇️</span> Digitación y Navegación de Celdas
+          </div>
+          <div style="display: grid; grid-template-columns: 140px 1fr; gap: 0.5rem 1rem; font-size: 0.82rem; align-items: center;">
+            <div><span class="kbd">Enter</span> o <span class="kbd">↓</span></div>
+            <div>Bajar al siguiente rubro. Al llegar al final de la estación, <strong>avanza automáticamente a la siguiente escuela</strong>.</div>
+
+            <div><span class="kbd">↑</span></div>
+            <div>Subir al rubro anterior dentro de la estación activa.</div>
+
+            <div><span class="kbd">Tab</span> / <span class="kbd">Shift+Tab</span></div>
+            <div>Avanzar / retroceder secuencialmente entre celdas e inputs.</div>
+
+            <div><span class="kbd">←</span> / <span class="kbd">→</span> (Matriz)</div>
+            <div>Moverse entre columnas de escuelas en la vista sábana general.</div>
+          </div>
+        </div>
+
+        <!-- Section 2 -->
+        <div style="background: rgba(0,0,0,0.25); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 0.85rem 1rem;">
+          <div style="font-weight: 700; color: #34d399; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.6rem; display: flex; align-items: center; gap: 0.4rem;">
+            <span>🏢</span> Navegación de Escuelas y Vistas
+          </div>
+          <div style="display: grid; grid-template-columns: 140px 1fr; gap: 0.5rem 1rem; font-size: 0.82rem; align-items: center;">
+            <div><span class="kbd">Ctrl</span> + <span class="kbd">→</span></div>
+            <div>Saltar inmediatamente a la <strong>siguiente escuela</strong> de la ruta activa.</div>
+
+            <div><span class="kbd">Ctrl</span> + <span class="kbd">←</span></div>
+            <div>Regresar a la <strong>escuela anterior</strong>.</div>
+
+            <div><span class="kbd">Ctrl</span> + <span class="kbd">M</span></div>
+            <div>Alternar rápidamente entre vista <strong>🏢 Por Escuela</strong> y vista <strong>📊 Matriz</strong>.</div>
+
+            <div>Pestañas de ruta</div>
+            <div>Clic directo sobre cualquier pestaña de ruta (organizadas numéricamente de menor a mayor).</div>
+          </div>
+        </div>
+
+        <!-- Section 3: Acciones Globales Rápidas -->
+        <div style="background: rgba(0,0,0,0.25); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 0.85rem 1rem;">
+          <div style="font-weight: 700; color: #a78bfa; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.6rem; display: flex; align-items: center; gap: 0.4rem;">
+            <span>⚡</span> Acciones Rápidas y Globales
+          </div>
+          <div style="display: grid; grid-template-columns: 140px 1fr; gap: 0.6rem 1rem; font-size: 0.82rem; align-items: center;">
+            <div><span class="kbd">Ctrl</span> + <span class="kbd">S</span></div>
+            <div>Guarda inmediatamente un <strong>Borrador Local</strong> de los avances en la ruta actual.</div>
+
+            <div><span class="kbd">Esc</span></div>
+            <div>Cierra inmediatamente cualquier ventana emergente o modal activo.</div>
+
+            <div><span class="kbd">F1</span></div>
+            <div>Abre o cierra esta ventana de atajos de teclado.</div>
+
+            <div><span class="kbd">?</span></div>
+            <div>Abre la ventana de ayuda y guía general del sistema.</div>
+          </div>
+        </div>
+
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" id="btn-close-shortcuts-modal">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Ayuda y Guía General -->
+  <div class="modal-overlay" id="help-modal">
+    <div class="modal-dialog" style="max-width: 680px;">
+      <h3 class="modal-title">❓ Ayuda y Guía del Sistema</h3>
+      <div class="modal-body" style="display: flex; flex-direction: column; gap: 1.15rem; max-height: 65vh; overflow-y: auto; padding-right: 0.5rem;">
+        
+        <!-- Section 1: Gestión Multi-Ruta -->
+        <div style="background: rgba(0,0,0,0.25); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 0.85rem 1rem;">
+          <div style="font-weight: 700; color: #a78bfa; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.6rem; display: flex; align-items: center; gap: 0.4rem;">
+            <span>🚚</span> Carga y Gestión Multi-Rutas
+          </div>
+          <div style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.5;">
+            Puedes arrastrar múltiples plantillas Excel (<code style="color: #c4b5fd;">.xlsx</code>, <code style="color: #c4b5fd;">.xls</code>) o CSV (<code style="color: #c4b5fd;">.csv</code>) a la vez, o sumarlas sobre la marcha arrastrándolas al botón <strong style="color: var(--text-main);">📥 + Rutas</strong>. Cada ruta se organiza en su propia pestaña independiente, <strong>ordenadas numéricamente de menor a mayor</strong> (izquierda a derecha). Al alternar entre pestañas, el sistema autoguarda el progreso en segundo plano.
+          </div>
+        </div>
+
+        <!-- Section 2: Estaciones de Pesaje y Balances -->
+        <div style="background: rgba(0,0,0,0.25); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 0.85rem 1rem;">
+          <div style="font-weight: 700; color: #34d399; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.6rem; display: flex; align-items: center; gap: 0.4rem;">
+            <span>🌿</span> Estaciones de Pesaje y Balances en Vivo
+          </div>
+          <div style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.5;">
+            Selecciona tu puesto de trabajo en la barra superior para filtrar el catálogo:
+            <ul style="margin-left: 1.25rem; margin-top: 0.35rem; display: flex; flex-direction: column; gap: 0.25rem;">
+              <li><strong>🌿 Aliños / Hortalizas / Tubérculos:</strong> Cebollas, ajos, papas, etc.</li>
+              <li><strong>🍎 Frutas:</strong> Frutas del menú escolar diario.</li>
+              <li><strong>🥕 Verduras:</strong> Hortalizas de hoja y verduras frescas.</li>
+              <li><strong>📋 Todo:</strong> Catálogo completo de la ruta.</li>
+            </ul>
+            <div style="margin-top: 0.45rem;">
+              Cada estación calcula su propio porcentaje de avance independiente y muestra el balance de peso en vivo (Kg solicitados vs. Kg pesados) para evitar descuadres en bodega.
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3: Modos de Vista y Filtro de Atención -->
+        <div style="background: rgba(0,0,0,0.25); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 0.85rem 1rem;">
+          <div style="font-weight: 700; color: #67e8f9; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.6rem; display: flex; align-items: center; gap: 0.4rem;">
+            <span>📊</span> Modos de Vista y Filtro de Atención
+          </div>
+          <div style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.5;">
+            <ul style="margin-left: 1.25rem; display: flex; flex-direction: column; gap: 0.35rem;">
+              <li><strong>🏢 Por Escuela:</strong> Digitación focalizada colegio a colegio con avance continuo. Al terminar el último rubro de la estación, presionar <span class="kbd">Enter</span> salta automáticamente al siguiente colegio.</li>
+              <li><strong>📊 Matriz:</strong> Cuadrícula sábana con todas las escuelas en columnas lado a lado, navegable con flechas de teclado.</li>
+              <li><strong>⚠️ Filtro de Atención:</strong> Pulsa el botón del icono de advertencia para ocultar los rubros completos y mostrar únicamente las casillas en cero, pendientes o con alertas de sobrepeso.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Section 4: Herramientas de Borrado -->
+        <div style="background: rgba(0,0,0,0.25); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 0.85rem 1rem;">
+          <div style="font-weight: 700; color: #f87171; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.6rem; display: flex; align-items: center; gap: 0.4rem;">
+            <span>🧹</span> Herramientas de Limpieza y Re-pesaje
+          </div>
+          <div style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.5;">
+            El botón <strong style="color: #f87171;">🗑️ Limpiar</strong> abre un panel protegido con tres opciones según tu necesidad:
+            <ul style="margin-left: 1.25rem; margin-top: 0.35rem; display: flex; flex-direction: column; gap: 0.3rem;">
+              <li><strong style="color: #fbbf24;">🧹 Vaciar estación activa:</strong> Limpia solo los rubros de la categoría que estás viendo en la escuela actual (o en toda la ruta si estás en modo Matriz).</li>
+              <li><strong style="color: #f87171;">🏢 Vaciar toda esta escuela:</strong> Reinicia todas las categorías y rubros del colegio seleccionado.</li>
+              <li><strong style="color: #ef4444;">⚠️ Reiniciar toda la ruta:</strong> Acción destructiva que restablece a cero absolutamente todas las casillas de toda la plantilla.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Section 5: Borradores y Envío a ERP -->
+        <div style="background: rgba(0,0,0,0.25); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 0.85rem 1rem;">
+          <div style="font-weight: 700; color: #60a5fa; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.6rem; display: flex; align-items: center; gap: 0.4rem;">
+            <span>🚀</span> Borradores y Envío a Carpeta ERP
+          </div>
+          <div style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.5;">
+            <ul style="margin-left: 1.25rem; display: flex; flex-direction: column; gap: 0.35rem;">
+              <li><strong>📁 Borradores:</strong> El sistema guarda copias de seguridad continuas en <code style="color: #67e8f9;">drafts/</code>. Puedes consultar, reanudar o eliminar borradores anteriores desde el botón <em>📁 Borradores</em> en el encabezado.</li>
+              <li><strong>🚀 Enviar a ERP:</strong> Genera el archivo CSV con la codificación y delimitadores exactos requeridos, lo deposita en la carpeta destino configurada y copia automáticamente el nombre al portapapeles para presionar <span class="kbd">Ctrl</span> + <span class="kbd">V</span>.</li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+      <div class="modal-footer" style="display: flex; justify-content: space-between; align-items: center;">
+        <span style="font-size: 0.78rem; color: var(--text-dim);" id="help-modal-version">Asistente de Picking Fruver <strong style="color: var(--text-muted);">v2.4.0</strong> · Gestión de Despacho</span>
+        <button class="btn btn-primary" id="btn-close-help-modal">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Confirmar Borrado de Casillas -->
+  <div class="modal-overlay" id="clear-confirm-modal">
+    <div class="modal-dialog" style="max-width: 520px;">
+      <h3 class="modal-title" id="clear-modal-title">🗑️ Limpiar Registros de Picking</h3>
+      <div class="modal-body">
+        <p id="clear-modal-desc" style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">
+          Selecciona el alcance que deseas vaciar:
+        </p>
+
+        <div class="clear-options-list" style="display: flex; flex-direction: column; gap: 0.75rem;">
+          <!-- Opción 1: Estación Actual -->
+          <button class="clear-option-card" id="btn-clear-opt-station" type="button" style="background: rgba(245, 158, 11, 0.08); border: 1.5px solid rgba(245, 158, 11, 0.4); border-radius: var(--radius-md); padding: 0.85rem 1rem; text-align: left; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: flex-start; gap: 0.75rem;">
+            <span style="font-size: 1.4rem; line-height: 1;">🧹</span>
+            <div style="flex: 1;">
+              <div style="font-weight: 700; color: #fbbf24; font-size: 0.95rem;" id="clear-opt-station-title">Vaciar estación activa</div>
+              <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;" id="clear-opt-station-desc">Solo vacía los rubros de la estación activa. Las demás quedan intactas.</div>
+            </div>
+          </button>
+
+          <!-- Opción 2: Toda la Escuela Activa -->
+          <button class="clear-option-card" id="btn-clear-opt-school" type="button" style="background: rgba(239, 68, 68, 0.08); border: 1.5px solid rgba(239, 68, 68, 0.4); border-radius: var(--radius-md); padding: 0.85rem 1rem; text-align: left; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: flex-start; gap: 0.75rem;">
+            <span style="font-size: 1.4rem; line-height: 1;">🏢</span>
+            <div style="flex: 1;">
+              <div style="font-weight: 700; color: #f87171; font-size: 0.95rem;" id="clear-opt-school-title">Vaciar toda esta escuela</div>
+              <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;" id="clear-opt-school-desc">Vacía todas las categorías y rubros registrados en este colegio.</div>
+            </div>
+          </button>
+
+          <!-- Opción 3: Toda la Ruta Completa -->
+          <button class="clear-option-card" id="btn-clear-opt-all" type="button" style="background: rgba(220, 38, 38, 0.15); border: 1.5px solid rgba(220, 38, 38, 0.6); border-radius: var(--radius-md); padding: 0.85rem 1rem; text-align: left; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: flex-start; gap: 0.75rem;">
+            <span style="font-size: 1.4rem; line-height: 1;">⚠️</span>
+            <div style="flex: 1;">
+              <div style="font-weight: 700; color: #ef4444; font-size: 0.95rem;" id="clear-opt-all-title">Reiniciar toda la ruta (todas las escuelas)</div>
+              <div style="font-size: 0.8rem; color: #fca5a5; margin-top: 0.25rem;" id="clear-opt-all-desc">Acción destructiva: restablece en cero todas las casillas de toda la plantilla.</div>
+            </div>
+          </button>
+        </div>
+      </div>
+      <div class="modal-footer" style="display: flex; justify-content: flex-end; margin-top: 1rem;">
+        <button class="btn btn-secondary" id="btn-cancel-clear">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Global Drag and Drop Overlay -->
+  <div class="global-drop-overlay" id="global-drop-overlay">
+    <div class="global-drop-box">
+      <div class="global-drop-icon">🚚</div>
+      <div class="global-drop-title">Suelta tus plantillas aquí</div>
+      <div class="global-drop-subtitle">Se añadirán automáticamente como nuevas rutas del día</div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="/static/app.js?v=43"></script>
+</body>
+</html>
