@@ -83,6 +83,7 @@ Diseñados para permitir una operación 100% fluida desde el teclado numérico d
 ```text
 asistente-picking/
 ├── .env.example             # Plantilla de variables de entorno (demo/portafolio)
+├── ARCHITECTURE.md          # Arquitectura técnica, flujo de datos y lógica de negocio
 ├── release/                 # Ejecutables compilados para Windows (mantiene las últimas 5 versiones)
 ├── desktop.py               # Entrada nativa: levanta FastAPI en segundo plano y WebView2
 ├── build_exe.py             # Script de compilación automática con PyInstaller y SemVer
