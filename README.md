@@ -82,6 +82,7 @@ Diseñados para permitir una operación 100% fluida desde el teclado numérico d
 
 ```text
 asistente-picking/
+├── .env.example             # Plantilla de variables de entorno (demo/portafolio)
 ├── release/                 # Ejecutables compilados para Windows (mantiene las últimas 5 versiones)
 ├── desktop.py               # Entrada nativa: levanta FastAPI en segundo plano y WebView2
 ├── build_exe.py             # Script de compilación automática con PyInstaller y SemVer
@@ -127,3 +128,31 @@ Para volver a generar el ejecutable tras realizar modificaciones en el código:
 ```
 
 El script actualizará `version.py`, compilará el binario con PyInstaller y colocará automáticamente el archivo final en **`release/AsistentePicking_v{version}.exe`** y **`release/AsistentePicking.exe`** (manteniendo rotadas un máximo de las últimas 5 versiones).
+
+---
+
+## Configuración de Entorno (`.env` y Modo Demo)
+
+La aplicación lee automáticamente un archivo `.env` ubicado en la raíz del proyecto (o junto al ejecutable `.exe` en `release/`), sin requerir dependencias externas.
+
+### 1. Modo Demo / Portafolio (Por defecto)
+* **No necesitas configurar nada ni crear `.env`:** Si no existe `.env`, el sistema usa automáticamente la carpeta local `erp_export/` como destino de exportación (`ERP_EXPORT_DIR=erp_export`).
+* Esto permite clonar el repositorio, ejecutar o compilar el programa en cualquier PC y probar todo el flujo completo (incluyendo **"Enviar a ERP"**) sin depender de una red corporativa ni unidades compartidas.
+* Si deseas partir de la plantilla incluida, puedes copiar `.env.example` a `.env`:
+  ```powershell
+  Copy-Item .env.example .env
+  ```
+
+### 2. Modo Producción / Bodega
+* Crea un archivo `.env` (ignorado por Git) en la raíz del proyecto —o colócalo junto a `AsistentePicking.exe`— apuntando a tu carpeta compartida real:
+  ```env
+  ERP_EXPORT_DIR=Z:\Cntb
+  APP_HOST=127.0.0.1
+  APP_PORT=8000
+  ```
+
+| Variable | Valor por defecto (Demo) | Descripción |
+| :--- | :--- | :--- |
+| `ERP_EXPORT_DIR` | `erp_export` | Carpeta local o unidad de red donde se deposita el CSV al confirmar el envío al ERP. |
+| `APP_HOST` | `127.0.0.1` | Dirección IP local del servidor FastAPI. |
+| `APP_PORT` | `8000` | Puerto preferido del servidor local. |

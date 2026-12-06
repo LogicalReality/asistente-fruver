@@ -58,11 +58,35 @@ else:
     BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     STATIC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
 
+def _load_dotenv(env_path: str) -> None:
+    """Load key=value pairs from a .env file without overwriting existing OS env vars."""
+    if not os.path.exists(env_path):
+        return
+    try:
+        with open(env_path, "r", encoding="utf-8") as f:
+            for raw_line in f:
+                line = raw_line.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                key, val = line.split("=", 1)
+                key = key.strip()
+                val = val.strip().strip('"').strip("'")
+                if key:
+                    os.environ.setdefault(key, val)
+    except OSError:
+        pass
+
+
+_load_dotenv(os.path.join(BASE_DIR, ".env"))
+
 DRAFTS_DIR = os.path.join(BASE_DIR, "drafts")
 OUTPUT_DIR = os.path.join(BASE_DIR, "output")
 WORKBOOKS_DIR = os.path.join(BASE_DIR, "workbooks")
 CNTB_DIR = os.environ.get("ERP_EXPORT_DIR", os.path.join(BASE_DIR, "erp_export"))
-os.makedirs(CNTB_DIR, exist_ok=True)
+try:
+    os.makedirs(CNTB_DIR, exist_ok=True)
+except OSError:
+    pass
 
 os.makedirs(DRAFTS_DIR, exist_ok=True)
 os.makedirs(OUTPUT_DIR, exist_ok=True)
